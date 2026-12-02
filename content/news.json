@@ -181,14 +181,18 @@
     {
       "slug": "building-material-prices-september-2026",
       "title": "Building material prices up 7.2% in a year: what it means next to an extension band",
-      "description": "DBT material prices rose 7.2% in the year to September 2026; ONS construction output prices rose 3.2%. What each measures, with a worked extension and loft example.",
+      "description": "DBT material prices rose 7.2% in the year to October 2026; ONS construction output prices rose 3.2% to September. What each measures, with a worked extension and loft example.",
       "date": "2026-10-29",
-      "updated": "2026-11-13",
+      "updated": "2026-12-02",
       "category": "Building costs",
-      "readTime": 5,
-      "excerpt": "Official material prices rose 7.2% in the year to September 2026, led by steel and pipework, while construction output prices rose 3.2% over the same period. We set both next to a 20 m\u00b2 extension and a dormer loft band.",
-      "updateDue": "We will update this post after DBT\u2019s next building materials edition on 2 December 2026.",
+      "readTime": 7,
+      "excerpt": "Official material prices rose 7.2% in the year to October 2026, led by structural steel, rebar and pipework, while construction output prices rose 3.2% in the year to September. We set both next to a 20 m\u00b2 extension and a dormer loft band.",
+      "updateDue": "We will update this post after DBT\u2019s next building materials edition on 13 January 2027.",
       "sources": [
+        {
+          "title": "DBT \u2014 Construction building materials: commentary, November 2026",
+          "url": "https://www.gov.uk/government/statistics/building-materials-and-components-statistics-november-2026/construction-building-materials-commentary-november-2026"
+        },
         {
           "title": "DBT \u2014 Construction building materials: commentary, October 2026",
           "url": "https://www.gov.uk/government/statistics/building-materials-and-components-statistics-october-2026/construction-building-materials-commentary-october-2026"
