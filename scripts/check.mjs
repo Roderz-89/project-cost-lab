@@ -74,10 +74,12 @@ for (const [name, html] of pages.map((p) => [p, r(p)])) {
   ok(applyAds(html, ADS, name) === html, `${name}: out of step with config/ads.json — run node scripts/ads.mjs`);
   ok(!/consent\.js|data-pcl-prefs/.test(html), `${name}: old consent banner reference left`);
   if (name !== "404.html") ok(/<meta property="og:title"/.test(html) && /<meta property="og:image" content="https:\/\/projectcostlab\.co\.uk\/og\/[a-z0-9-]+\.png">/.test(html), `${name}: Open Graph tags missing — run node scripts/seo.mjs`);
-  ok(!/rodway[ _%+-]*labs/i.test(html), `${name}: legacy publisher`);
+  const decoded = html.replace(/%([0-9a-f]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/&#(x[0-9a-f]+|[0-9]+);/gi, (_, n) => String.fromCharCode(n[0].toLowerCase() === "x" ? parseInt(n.slice(1), 16) : Number(n))).replace(/&(?:nbsp|ensp|emsp);/gi, " ");
+  ok(!/rodway[\s_+.-]*labs/i.test(decoded), name + ": legacy publisher");
   const footer = html.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0] || "";
-  ok(footer.includes('Part of</span><img src="/brand/tab-six-media-2c-01.png" alt="Tab Six Media"') && !/Chris/.test(footer), `${name}: incorrect publisher footer or editor in footer`);
+  ok(footer.includes('Part of</span><img src="/brand/tab-six-media-2c-01.png" alt="Tab Six Media"') && (footer.match(/alt="Tab Six Media"/g)||[]).length===1 && !/Chris/.test(footer), `${name}: incorrect publisher footer or editor in footer`);
   ok(existsSync(join(ROOT,"brand/tab-six-media-2c-01.png")), "publisher logo missing");
+  if (/^(costs|news)\/.+\.html$/.test(name) && !name.includes("/page/")) ok(html.includes('Editor: <a href="/about#editorial-policy">Chris</a>'), name + ": editor credit absent");
   if(name!=="404.html") {
     const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"];
     const org=graph.find(x=>x["@id"]==="https://projectcostlab.co.uk/#org");
@@ -237,3 +239,6 @@ for (const amount of ["£60,000","£75,000","£78,000","£93,600","£90,000","£
   if (!quotePage.includes(amount)) throw new Error("Quote comparison fixture missing " + amount);
 }
 if (!existsSync(join(ROOT,"downloads/extension-quote-comparison-v1.xlsx"))) throw new Error("Quote workbook missing");
+
+const logo=readFileSync(join(ROOT,"brand/tab-six-media-2c-01.png"));
+if (logo.readUInt32BE(16)!==700 || logo.readUInt32BE(20)!==218) throw new Error("Publisher logo dimension mismatch");
