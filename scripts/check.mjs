@@ -8,6 +8,7 @@ import { createHash } from "node:crypto";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
+import "./check-regional-fees.mjs";
 import { generate, canonicalOf } from "./build-static-config.mjs";
 import { ADS_TXT_OFF, applyAds } from "./ads.mjs";
 

@@ -49,6 +49,10 @@
     return Math.max(a, Math.min(b, n));
   }
 
+  function normaliseContingency(value) {
+    return Math.round(clamp(Number(value) || 0, 0, 25) / 5) * 5;
+  }
+
   function band(mid, spread) {
     return { low: mid * (1 - spread), mid: mid, high: mid * (1 + spread) };
   }
@@ -82,7 +86,7 @@
     const occ = (OCCUPIED && OCCUPIED[input.occupied]) || { label: "Living in during works", factor: 1.08 };
     const vat = (VAT_RATES && VAT_RATES[input.vat]) || { label: "20% VAT included", rate: 0.2 };
     const listed = LISTED_FACTOR && LISTED_FACTOR[input.listed] === 1.15 ? 1.15 : 1;
-    const contig = clamp(Number(input.contig) || 0, 0, 30) / 100;
+    const contig = normaliseContingency(input.contig) / 100;
     const qty = Number(input.qty);
     const qMin = p.min || 1, qMax = p.max || Math.max(100, p.defaultQty || 1);
     const safeQty = isFinite(qty) && qty > 0 ? clamp(qty, qMin, qMax) : (p.defaultQty || 1);
@@ -91,7 +95,7 @@
     const occApplies = NO_OCC.indexOf(input.project) === -1;
     const occFactor = occApplies ? occ.factor : 1;
     const local = rawMid * spec.factor * access.factor * occFactor * listed;
-    const works = band(local, p.spread || 0.3);
+    const works = band(local * region.factor, p.spread || 0.3);
     const addonLines = [];
     let addonMid = 0, addonLow = 0, addonHigh = 0;
     (input.addons || []).forEach(function (id) {
@@ -108,7 +112,7 @@
         addonMid += b.mid; addonLow += b.low; addonHigh += b.high;
       }
     });
-    const exVat = { low: (works.low * region.factor) + addonLow, mid: (works.mid * region.factor) + addonMid, high: (works.high * region.factor) + addonHigh };
+    const exVat = { low: works.low + addonLow, mid: works.mid + addonMid, high: works.high + addonHigh };
     const withVat = { low: exVat.low * (1 + vat.rate), mid: exVat.mid * (1 + vat.rate), high: exVat.high * (1 + vat.rate) };
     const total = { low: withVat.low * (1 + contig), mid: withVat.mid * (1 + contig), high: withVat.high * (1 + contig) };
     return {
@@ -117,7 +121,7 @@
       region: region.label, regionFactor: region.factor, spec: spec.label, specFactor: spec.factor,
       access: access.label, occupied: occApplies ? occ.label : "Occupation not applied to this job", occApplies: occApplies, listed: listed > 1, vat: vat, contig: contig * 100,
       addons: addonLines,
-      works: { low: works.low * region.factor, mid: works.mid * region.factor, high: works.high * region.factor },
+      works: works,
       exVat: exVat,
       vatAmount: { low: withVat.low - exVat.low, mid: withVat.mid - exVat.mid, high: withVat.high - exVat.high },
       contigAmount: { low: total.low - withVat.low, mid: total.mid - withVat.mid, high: total.high - withVat.high },
@@ -147,7 +151,7 @@
     box.innerHTML = ids.map(function (id) {
       const a = ADDONS[id];
       if (!a) return "";
-      const hint = a.pct ? Math.round(a.pct * 100) + "% of works" : money(a.mid) + " mid allowance";
+      const hint = a.pct ? Math.round(a.pct * 100) + "% of region-adjusted works" : money(a.mid) + " mid allowance";
       return '<label class="check"><input type="checkbox" value="' + id + '"><span><strong>' + a.label + "</strong><em>" + hint + "</em></span></label>";
     }).join("");
   }
@@ -306,7 +310,7 @@
     Object.keys(PARAMS).forEach(function (k) {
       if (k === "p" || !params.has(k)) return;
       const n = el(PARAMS[k]);
-      if (n && (n.tagName !== "SELECT" || n.querySelector('option[value="' + params.get(k).replace(/"/g, "") + '"]'))) { n.value = params.get(k); restored = true; }
+      if (n && (n.tagName !== "SELECT" || Array.from(n.options).some(function (option) { return option.value === params.get(k); }))) { n.value = k === "c" ? normaliseContingency(params.get(k)) : params.get(k); restored = true; }
     });
     if (params.get("x")) {
       params.get("x").split(",").forEach(function (id) {
@@ -338,7 +342,8 @@
       copy.addEventListener("click", function () {
         const r = calc(read());
         userEdited = true; writeUrl();
-        const text = r.label + ": " + money(r.total.low) + " – " + money(r.total.high) + " (mid " + money(r.total.mid) + "). " + r.spec + ", " + r.region + ", " + r.vat.label + ", contingency " + r.contig + "%. Illustrative only — Project Cost Lab. " + location.href.split("#")[0];
+        const breakdown = " Works " + money(r.works.mid) + "; " + r.addons.map(function (a) { return a.label + " " + money(a.mid); }).join("; ") + "; ex-VAT " + money(r.exVat.mid) + "; VAT " + money(r.vatAmount.mid) + "; contingency " + money(r.contigAmount.mid) + ".";
+        const text = r.label + ": " + money(r.total.low) + " – " + money(r.total.high) + " (mid " + money(r.total.mid) + "). " + r.spec + ", " + r.region + ", " + r.vat.label + ", contingency " + r.contig + "%." + breakdown + " Illustrative only — Project Cost Lab. " + location.href.split("#")[0];
         function markCopied() {
           copy.textContent = "Copied";
           setTimeout(function () { copy.textContent = "Copy this range"; }, 1600);
