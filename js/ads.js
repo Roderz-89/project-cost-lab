@@ -10,9 +10,12 @@
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("[data-ads-consent]");
     if (!a) return;
-    window.googlefc = window.googlefc || {};
-    window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
-    e.preventDefault();
-    window.googlefc.callbackQueue.push(function () { window.googlefc.showRevocationMessage(); });
+    // If the CMP failed to load, the real /cookies link remains usable.
+    const fc = window.googlefc;
+    if (!fc || typeof fc.showRevocationMessage !== "function") return;
+    try {
+      fc.showRevocationMessage();
+      e.preventDefault();
+    } catch (err) { /* Keep the normal link as a fallback. */ }
   });
 })();

@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import vm from "node:vm";
+import {readFileSync} from "node:fs";
+const source=readFileSync(new URL("../js/ads.js",import.meta.url),"utf8");
+let handler;
+const ctx=vm.createContext({window:{},document:{querySelectorAll(){return []},addEventListener(_,fn){handler=fn;}}});
+vm.runInContext(source,ctx);
+let prevented=false,revoked=0;
+const ev={target:{closest:()=>({})},preventDefault(){prevented=true;}};
+handler(ev);assert.equal(prevented,false,"missing CMP should follow cookies link");
+ctx.window.googlefc={showRevocationMessage(){revoked++;}};
+handler(ev);assert.equal(prevented,true);assert.equal(revoked,1);
+ctx.window.googlefc={showRevocationMessage(){throw Error("CMP unavailable");}};
+prevented=false;handler(ev);assert.equal(prevented,false);
+console.log("Consent link: CMP ready opens revocation; missing or throwing CMP retains cookies link");

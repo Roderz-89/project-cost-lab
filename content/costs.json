@@ -68,7 +68,7 @@
       "rules": "<p>Many single-storey rear extensions in England can be built under permitted development within size limits; larger ones can use the prior approval route, and anything bigger, or in a conservation area, needs a householder planning application. Building Regulations approval is always needed, and work on or near a shared wall triggers the Party Wall Act. Check the current limits on the Planning Portal before you design, and see our <a href=\"/news/planning-fees-december-2026\">planning fees post</a> for the current fee.</p>",
       "faq": [
         { "q": "What is a typical cost per m² for a single-storey extension?", "a": "Use the size table on this page: it divides each band by its floor area. The figure falls as the extension gets bigger because fixed costs are spread over more space." },
-        { "q": "Does the band include planning and design fees?", "a": "No. Planning and drawings, Party Wall and architect plus engineer fees are optional extras so you can see what each adds." },
+        { "q": "Does the band include planning and design fees?", "a": "No. Planning and drawings, Party Wall and architect plus engineer fees are optional extras. The architect and engineer allowance is 10% of the region-adjusted works band, before other extras, VAT and contingency." },
         { "q": "Should I add contingency?", "a": "For structural work a 10–15% contingency is a common planning allowance, more for older houses or unknown ground. The calculator applies it last." }
       ],
       "related": ["ext_side", "ext_double", "kitchen"],

@@ -56,7 +56,8 @@ const footer = tpl.slice(tpl.indexOf("  <footer class=\"site-footer\">"));
 const icons = tpl.slice(tpl.indexOf('  <link rel="preload"'), tpl.indexOf('  <script type="application/ld+json">'));
 if (!header.includes('href="/news" aria-current="page"') || !footer.includes("Legal &amp; trust")) { console.error("News build failed: could not read header/footer from guides/index.html"); process.exit(1); }
 
-const ORG = { "@type": "Organization", "@id": `${SITE}/#org`, name: "Rodway Labs", url: `${SITE}/`, logo: { "@type": "ImageObject", url: `${SITE}/brand/rodway-labs-logo.png`, width: 934, height: 328 } };
+const ORG = { "@type": "Organization", "@id": `${SITE}/#org`, name: "Tab Six Media", founder: { "@id": `${SITE}/#chris` }, logo: { "@type": "ImageObject", url: `${SITE}/brand/tab-six-media-2c-01.png`, width: 700, height: 218 } };
+const EDITOR = { "@type": "Person", "@id": `${SITE}/#chris`, name: "Chris" };
 const WEBSITE = { "@type": "WebSite", "@id": `${SITE}/#website`, name: "Project Cost Lab", url: `${SITE}/`, inLanguage: "en-GB", publisher: { "@id": `${SITE}/#org` } };
 const ld = (graph) => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c")}</script>`;
 
@@ -119,7 +120,7 @@ const ABOUT = `      <section class="news-about" aria-labelledby="about-news">
         <h2>Where our figures come from</h2>
         <p>We use official and primary sources: the Office for National Statistics (construction output price indices), the Department for Business and Trade (building materials statistics), HMRC and HM Treasury (VAT and Budget measures), the Department for Energy Security and Net Zero, GOV.UK and Ofgem (the Boiler Upgrade Scheme, energy schemes and the price cap), and the Ministry of Housing, Communities and Local Government and the Planning Portal (planning, permitted development and Building Regulations). Every post lists its sources with links. Worked examples are run through the same calculator logic as the <a href="/#calculator">calculator</a>, and we state the inputs so you can reproduce them. If an official figure has not been published yet, we say so rather than estimate it.</p>
         <h2>Who writes these posts</h2>
-        <p>Posts are written and checked by Rodway Labs, the independent UK publisher behind Project Cost Lab. We are not a contractor, architect, quantity surveyor or adviser, and we do not take payment to feature any product, installer or scheme. Read more <a href="/about">about us</a> and our <a href="/about#methodology">methodology</a>.</p>
+        <p>Tab Six Media publishes this section. Chris is responsible for editorial decisions and corrections. We are not a contractor, architect, quantity surveyor or adviser, and we do not take payment to feature any product, installer or scheme. Read more <a href="/about">about us</a> and our <a href="/about#methodology">methodology</a>.</p>
         <h2>How posts are updated</h2>
         <p>Each post shows when it was published and when it was last updated. When a post depends on a release that is still to come, it carries an update box with the expected date, and we update the post once the figures are out. Corrections are made in place and the “Last updated” date changes. If you spot an error, please <a href="/contact">contact us</a>.</p>
       </section>
@@ -134,7 +135,7 @@ const pageHtml = (n) => {
     description: n === 1 ? "Short, sourced posts on what is moving UK home project costs: building material prices, heat pump grants, VAT on energy-saving work, planning and energy bills."
       : `Page ${n} of ${pageCount} of Project Cost Lab news: earlier sourced posts on UK home project costs, grants and VAT, planning and energy.`,
     path,
-    graph: [ORG, WEBSITE,
+    graph: [ORG, EDITOR, WEBSITE,
       { "@type": "CollectionPage", "@id": `${url}#page`, url, name: n === 1 ? "News" : `News — page ${n}`, inLanguage: "en-GB", isPartOf: { "@id": `${SITE}/#website` }, publisher: { "@id": `${SITE}/#org` },
         mainEntity: { "@type": "ItemList", itemListElement: list.map((p, i) => ({ "@type": "ListItem", position: (n - 1) * PER_PAGE + i + 1, url: `${SITE}/news/${p.slug}`, name: p.title })) } },
       { "@type": "BreadcrumbList", itemListElement: crumbs }],
@@ -168,9 +169,9 @@ for (const p of posts) {
     title: `${p.title} | Project Cost Lab`,
     description: p.description,
     path: `/news/${p.slug}`,
-    graph: [ORG, WEBSITE,
+    graph: [ORG, EDITOR, WEBSITE,
       { "@type": "Article", "@id": `${url}#article`, headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated, articleSection: p.category, inLanguage: "en-GB",
-        mainEntityOfPage: url, url, image: `${SITE}/brand/rodway-labs-logo.png`, author: { "@id": `${SITE}/#org` }, publisher: { "@id": `${SITE}/#org` }, isPartOf: { "@id": `${SITE}/#website` },
+        mainEntityOfPage: url, url, image: `${SITE}/brand/tab-six-media-2c-01.png`, author: { "@id": `${SITE}/#org` }, editor: { "@id": `${SITE}/#chris` }, publisher: { "@id": `${SITE}/#org` }, isPartOf: { "@id": `${SITE}/#website` },
         citation: p.sources.map((s) => s.url) },
       { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` }, { "@type": "ListItem", position: 2, name: "News", item: listUrl }, { "@type": "ListItem", position: 3, name: p.title, item: url }] }],
   }) + `  <main class="section">
@@ -179,6 +180,7 @@ for (const p of posts) {
         <a class="back-link" href="/news">← All news</a>
         ${meta(p)}
         <h1>${esc(p.title)}</h1>
+        <p class="src">Editor: <a href="/about#editorial-policy">Chris</a></p>
         <p class="post-dates">Published <time datetime="${p.date}">${fmt(p.date)}</time> · Last updated <time datetime="${p.updated}">${fmt(p.updated)}</time></p>
 ${p.updateDue ? `        <div class="update-box"><p><strong>Update due.</strong> ${esc(p.updateDue)}</p></div>\n` : ""}${p.body.trim().split("\n").map((l) => "        " + l).join("\n")}
         <h2>Sources</h2>

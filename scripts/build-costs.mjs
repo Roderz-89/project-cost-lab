@@ -79,7 +79,8 @@ const scripts = `  <script src="/js/data.js"></script>
   <script src="/js/app.js"></script>
 `;
 
-const ORG = { "@type": "Organization", "@id": `${SITE}/#org`, name: "Rodway Labs", url: `${SITE}/`, logo: { "@type": "ImageObject", url: `${SITE}/brand/rodway-labs-logo.png`, width: 934, height: 328 } };
+const ORG = { "@type": "Organization", "@id": `${SITE}/#org`, name: "Tab Six Media", founder: { "@id": `${SITE}/#chris` }, logo: { "@type": "ImageObject", url: `${SITE}/brand/tab-six-media-2c-01.png`, width: 700, height: 218 } };
+const EDITOR = { "@type": "Person", "@id": `${SITE}/#chris`, name: "Chris" };
 const WEBSITE = { "@type": "WebSite", "@id": `${SITE}/#website`, name: "Project Cost Lab", url: `${SITE}/`, inLanguage: "en-GB", publisher: { "@id": `${SITE}/#org` } };
 const ld = (graph) => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c")}</script>`;
 
@@ -160,8 +161,8 @@ ${regionRows}
         <p><span class="badge">YOUR RUN</span> ${esc(pg.name.toUpperCase())}</p>
         <p>Change any input and this box follows the live run.</p>
       </div>`);
-  const graph = [ORG, WEBSITE,
-    { "@type": "Article", headline: `${pg.name} cost UK 2026`, description, datePublished: "2026-11-15", dateModified: CHECKED, inLanguage: "en-GB", mainEntityOfPage: `${SITE}${path}`, image: `${SITE}/og/${pg.slug}.png`, author: { "@type": "Organization", name: "Rodway Labs", url: `${SITE}/` }, publisher: { "@id": `${SITE}/#org` } },
+  const graph = [ORG, EDITOR, WEBSITE,
+    { "@type": "Article", headline: `${pg.name} cost UK 2026`, description, datePublished: "2026-11-15", dateModified: CHECKED, inLanguage: "en-GB", mainEntityOfPage: `${SITE}${path}`, image: `${SITE}/og/${pg.slug}.png`, author: { "@id": `${SITE}/#org` }, editor: { "@id": `${SITE}/#chris` }, publisher: { "@id": `${SITE}/#org` } },
     { "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
       { "@type": "ListItem", position: 2, name: "Projects", item: `${SITE}/projects` },
@@ -187,7 +188,7 @@ ${header}
       <div class="wrap prose">
         <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/projects">Projects</a> › <span aria-current="page">${esc(pg.name)}</span></nav>
         <h1>${esc(pg.name)} cost UK 2026</h1>
-        <p class="src"><a href="/about#methodology">Page checked ${longDate(CHECKED)}</a> · cost ranges compiled September 2026</p>
+        <p class="src"><a href="/about#methodology">Page checked ${longDate(CHECKED)}</a> · cost ranges compiled September 2026 · Editor: <a href="/about#editorial-policy">Chris</a></p>
         <div class="cost-summary">
           <p class="cost-summary-h">${esc(sizeTxt.charAt(0).toUpperCase() + sizeTxt.slice(1))}, mid spec</p>
           <p class="cost-summary-fig">${r10(typ.total.low)} – ${r10(typ.total.high)}</p>
@@ -205,6 +206,7 @@ ${pg.intro.replace(/^/, "        ")}
       <div class="wrap prose">
 ${sizeTable}
 ${regionTable}
+${id === "ext_single" ? r("content/extension-quote-comparison.html").trimEnd() : ""}
       <h2>What moves the price</h2>
       <ul>
 ${pg.drivers.map((d) => `        <li>${d}</li>`).join("\n")}
