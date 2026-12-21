@@ -71,11 +71,12 @@ Rules: UK home-project costs only (not loans, borrowing, rates or credit); offic
 - Runs are shareable: inputs are written to the query string (`?p=&q=&s=&r=&a=&o=&l=&v=&c=&x=`) after the first edit and restored on load.
 - Results link to Remortgage Lab's borrow-for-home-improvements calculator with the rounded mid (`?amount=`). No commission; disclosed on /advertising and /privacy.
 
-## Brand & UI (v2, Nov 2026)
+## Brand & UI (v3, review)
 
-- Mark: `brand/pcl-mark.svg` (navy tile, roofline, low/mid/high bars with the mid in teal); `brand/pcl-mark-reverse.svg` for dark backgrounds (OG images). Favicons, PWA icons and `safari-pinned-tab.svg` are rendered from it with `rsvg-convert`.
-- The inline header/footer mark is copied into every page; the news and cost builds take the chrome from `guides/index.html`, so edit it there first and propagate.
-- `css/styles.css` holds the design tokens (navy/teal, radius, shadows). Sticky header with a "Cost calculator" CTA (`.nav-cta`); home hero shows the worked-example band — keep its figures equal to the worked example table if rates change.
+- Project Cost Lab has its own mark: fanned estimating sheets, an orange house and three cost bars, aligned with the Tab Six Media black-and-orange family. `brand/pcl-mark.svg` is for light backgrounds; `brand/pcl-mark-reverse.svg` is for dark backgrounds (footer and OG images). `favicon.svg` uses a dark tile, and the raster icons use that tile at their declared sizes. The publisher logo is a separate, unmodified asset at `brand/tab-six-media-2c-01.png`.
+- Headers and footers reference the shared marks with explicit dimensions and empty alt text alongside the accessible home link. News and cost builds take their chrome from `guides/index.html`.
+- `css/styles.css` holds the design tokens (charcoal, #FE4002 orange, warm neutrals, darker orange for text on light backgrounds). Keep the sticky header, calculator controls, accessible focus and mobile breakpoints. The home hero shows the worked-example band — keep figures equal to the worked example table if rates change.
+- Regenerate social preview images with `python3 scripts/og-images.py` after editing the marks or palette.
 
 ## Analytics
 

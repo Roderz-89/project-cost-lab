@@ -79,6 +79,10 @@ for (const [name, html] of pages.map((p) => [p, r(p)])) {
   const footer = html.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0] || "";
   ok(footer.includes('Part of</span><img src="/brand/tab-six-media-2c-01.png" alt="Tab Six Media"') && (footer.match(/alt="Tab Six Media"/g)||[]).length===1 && !/Chris/.test(footer), `${name}: incorrect publisher footer or editor in footer`);
   ok(existsSync(join(ROOT,"brand/tab-six-media-2c-01.png")), "publisher logo missing");
+  ok(html.includes('<img class="mark" src="/brand/pcl-mark.svg" alt="" width="36" height="36">') && footer.includes('<img class="mark" src="/brand/pcl-mark-reverse.svg" alt="" width="32" height="32">'), name + ": shared site marks missing");
+  ok(!html.includes('<svg class="mark"') && !/#062e62/i.test(html), name + ": legacy site mark or theme");
+  ok(existsSync(join(ROOT,"brand/pcl-mark.svg")) && existsSync(join(ROOT,"brand/pcl-mark-reverse.svg")), "site mark assets missing");
+
   if (/^(costs|news)\/.+\.html$/.test(name) && !name.includes("/page/")) ok(html.includes('Editor: <a href="/about#editorial-policy">Chris</a>'), name + ": editor credit absent");
   if(name!=="404.html") {
     const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"];
