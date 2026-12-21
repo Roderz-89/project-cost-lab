@@ -206,6 +206,7 @@ ${pg.intro.replace(/^/, "        ")}
       <div class="wrap prose">
 ${sizeTable}
 ${regionTable}
+${id === "ext_single" ? r("content/extension-quote-comparison.html").trimEnd() : ""}
       <h2>What moves the price</h2>
       <ul>
 ${pg.drivers.map((d) => `        <li>${d}</li>`).join("\n")}
