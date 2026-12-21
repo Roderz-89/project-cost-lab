@@ -1,4 +1,4 @@
-/* Project Cost Lab — design system v2 (Nov 2026). Rodway Labs navy + teal, refined for clarity and trust. */
+/* Project Cost Lab — design system v2 (Nov 2026). Project Cost Lab navy + teal, refined for clarity and trust. */
 @font-face {
   font-family: "Geist";
   font-style: normal;
@@ -389,8 +389,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .foot-note + .foot-note { margin-top: 0.375rem; }
 .foot-sister { margin: 0.875rem 0 0; font-size: 13px; }
 .published { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.75rem; font-size: 12px; color: var(--slate-600); }
-.published a { display: inline-flex; align-items: center; min-height: 32px; border-radius: 0.25rem; }
-.published img { display: block; width: 85px; height: 30px; }
+.published a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; border-radius: 0.25rem; }
+.published img { display: block; width: 140px; height: auto; background: white; border-radius: 3px; }
 .foot-h { margin: 0.25rem 0 0; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.4; color: var(--navy-900); }
 .site-footer ul { list-style: none; padding: 0; margin: 0.875rem 0 0; display: grid; gap: 8px; }
 .site-footer li { margin: 0; line-height: 1.4; }
@@ -507,8 +507,8 @@ select:disabled { opacity: 0.55; cursor: not-allowed; }
 }
 /* Reserved ad slots: fixed min-height so ads never shift the layout. Empty and hidden until ads are switched on. */
 .ad-slot { display: none; }
-html.ads-on .ad-slot { display: block; min-height: 280px; margin: 2rem auto; text-align: center; padding: 0.5rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-html.ads-on .ad-slot::before { content: "Advertisement"; display: block; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--slate-500); margin-bottom: 6px; }
+html.ads-on .ad-slot:not([hidden]) { display: block; min-height: 280px; margin: 2rem auto; text-align: center; padding: 0.5rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+html.ads-on .ad-slot:not([hidden])::before { content: "Advertisement"; display: block; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--slate-500); margin-bottom: 6px; }
 
 /* 404 */
 .notfound { padding: 4rem 0 2rem; }
@@ -520,7 +520,7 @@ html.ads-on .ad-slot::before { content: "Advertisement"; display: block; font-si
   .calc-card, .card { box-shadow: none; }
 }
 .publisher-logo { margin: 0.5rem 0 1rem; }
-.publisher-logo img { display: block; width: 136px; height: 48px; }
+.publisher-logo img { display: block; width: 210px; height: auto; }
 
 /* Inline CTA buttons sit in the sentence */
 .prose p .btn { display: inline; min-height: 0; padding: 0.125rem 0.5rem; border-radius: 0.375rem; font-size: inherit; line-height: inherit; box-shadow: none; box-decoration-break: clone; -webkit-box-decoration-break: clone; }

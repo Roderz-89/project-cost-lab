@@ -73,7 +73,17 @@ for (const [name, html] of pages.map((p) => [p, r(p)])) {
   ok(applyAds(html, ADS, name) === html, `${name}: out of step with config/ads.json — run node scripts/ads.mjs`);
   ok(!/consent\.js|data-pcl-prefs/.test(html), `${name}: old consent banner reference left`);
   if (name !== "404.html") ok(/<meta property="og:title"/.test(html) && /<meta property="og:image" content="https:\/\/projectcostlab\.co\.uk\/og\/[a-z0-9-]+\.png">/.test(html), `${name}: Open Graph tags missing — run node scripts/seo.mjs`);
-  ok(!/class="avatar"|editorial team|Publisher: Rodway|Operator: Rodway|· Published by Rodway Labs<\/p>/.test(html), `${name}: visible byline left`);
+  ok(!/rodway[ _%+-]*labs/i.test(html), `${name}: legacy publisher`);
+  const footer = html.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0] || "";
+  ok(footer.includes('Part of</span><img src="/brand/tab-six-media-2c-01.png" alt="Tab Six Media"') && !/Chris/.test(footer), `${name}: incorrect publisher footer or editor in footer`);
+  ok(existsSync(join(ROOT,"brand/tab-six-media-2c-01.png")), "publisher logo missing");
+  if(name!=="404.html") {
+    const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"];
+    const org=graph.find(x=>x["@id"]==="https://projectcostlab.co.uk/#org");
+    const person=graph.filter(x=>x["@type"]==="Person" && x.name==="Chris");
+    ok(org?.name==="Tab Six Media" && org.founder?.["@id"]===person[0]?.["@id"] && person.length===1 && org.logo?.width===700 && org.logo?.height===218 && org.logo?.url.endsWith("/brand/tab-six-media-2c-01.png"), `${name}: publisher/founder/logo schema mismatch`);
+    for(const work of graph.filter(x=>["Article","WebApplication","SoftwareApplication"].includes(x["@type"]))) ok(work.editor?.["@id"]===person[0]?.["@id"], `${name}: editor schema absent`);
+  }
   // "Not a quote" banner only on pages with a working calculator (they load js/app.js)
   ok(html.includes('class="not-quote"') === /src="\/?js\/app\.js"/.test(html), `${name}: "Not a quote" banner should appear only on calculator pages`);
   for (const m of html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>([\s\S]*?)<\/script>/g)) { inlineChecked++; ok(hashes.has(sha(m[1])), `${name}: inline script hash not in CSP`); }
@@ -94,7 +104,7 @@ for (const p of news.posts) {
   const h = r(f);
   ok(sm.includes(`<loc>https://projectcostlab.co.uk/news/${p.slug}</loc>`), `${p.slug} not in sitemap`);
   ok(h.includes("← All news") && h.includes("More from News") && /Published <time[^>]*>[^<]+<\/time> · Last updated/.test(h), `${p.slug}: back link / More from News / dates line missing`);
-  ok(/"@type":"Article"/.test(h) && h.includes('"name":"Rodway Labs"'), `${p.slug}: Article JSON-LD with Rodway Labs publisher missing`);
+  ok(/"@type":"Article"/.test(h) && h.includes('"name":"Tab Six Media"'), `${p.slug}: Article JSON-LD with Tab Six Media publisher missing`);
   ok(/Illustrative only/.test(h) && /not a quote/i.test(h), `${p.slug}: disclaimer / not-a-quote wording missing`);
   ok(r(`content/news/${p.slug}.html`) && h.includes(r(`content/news/${p.slug}.html`).trim().split("\n")[0].trim()), `${p.slug}: page out of date — run node scripts/build-news.mjs`);
   ok([r("news.html"), ...(existsSync(join(ROOT, "news/page")) ? readdirSync(join(ROOT, "news/page")).map((f) => r(`news/page/${f}`)) : [])].some((h) => h.includes(`href="/news/${p.slug}"`)), `${p.slug}: not listed on /news or /news/page/N`);
