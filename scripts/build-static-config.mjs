@@ -94,7 +94,7 @@ ${rules.map(([f, t]) => `${f} ${t} 301`).join("\n")}
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()
   X-Frame-Options: SAMEORIGIN
   Content-Security-Policy: ${CSP}
 
