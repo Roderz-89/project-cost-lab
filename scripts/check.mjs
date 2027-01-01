@@ -8,6 +8,7 @@ import { createHash } from "node:crypto";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
+import { checkExtension } from "./check-extension.mjs";
 import "./check-regional-fees.mjs";
 import "./check-ads-consent.mjs";
 import { generate, canonicalOf } from "./build-static-config.mjs";
@@ -236,13 +237,9 @@ else ok(r("ads.txt").includes(`google.com, ${ADS.client.replace("ca-", "")}, DIR
 
 console.log(`pages checked: ${pages.length} (incl. 404.html); news posts: ${news.posts.length}; inline scripts/handlers hash-checked: ${inlineChecked}; ads.txt sha256 ${ads.slice(0, 12)}…`);
 if (fails) { console.error(`${fails} check(s) failed`); process.exit(1); }
-console.log("All checks passed.");
-
-const quotePage = r("costs/single-storey-extension.html");
-for (const amount of ["£60,000","£75,000","£78,000","£93,600","£90,000","£102,960","£99,000","£3,960"]) {
-  if (!quotePage.includes(amount)) throw new Error("Quote comparison fixture missing " + amount);
-}
-if (!existsSync(join(ROOT,"downloads/extension-quote-comparison-v1.xlsx"))) throw new Error("Quote workbook missing");
+checkExtension(r, L.calc);
+if (!r("contact.html").includes('href="mailto:hello@projectcostlab.co.uk"')) throw Error("Contact link missing");
 
 const logo=readFileSync(join(ROOT,"brand/tab-six-media-2c-01.png"));
 if (logo.readUInt32BE(16)!==700 || logo.readUInt32BE(20)!==218) throw new Error("Publisher logo dimension mismatch");
+console.log("All checks passed.");
