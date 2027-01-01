@@ -73,6 +73,8 @@ for (const [name, html] of pages.map((p) => [p, r(p)])) {
   ok(/<li><a href="\/news">News<\/a><\/li>/.test(html), `${name}: News missing from footer`);
   if (!ADS.enabled) ok(!/adsbygoogle|googlesyndication|pagead|ca-pub-|\bpub-\d/i.test(html.replace(/<!-- ads-on[\s\S]*?ads-on -->/g, "")), `${name}: ad code found while config/ads.json has enabled=false`);
   ok(applyAds(html, ADS, name) === html, `${name}: out of step with config/ads.json — run node scripts/ads.mjs`);
+  ok(!/<script[^>]+googlesyndication/.test(html), name + ": Google must only load after the local choice");
+  ok((html.match(/data-ads-consent/g) || []).length === Number(ADS.enabled), name + ": incorrect cookie settings link count");
   ok(!/consent\.js|data-pcl-prefs/.test(html), `${name}: old consent banner reference left`);
   if (name !== "404.html") ok(/<meta property="og:title"/.test(html) && /<meta property="og:image" content="https:\/\/projectcostlab\.co\.uk\/og\/[a-z0-9-]+\.png">/.test(html), `${name}: Open Graph tags missing — run node scripts/seo.mjs`);
   const decoded = html.replace(/%([0-9a-f]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/&#(x[0-9a-f]+|[0-9]+);/gi, (_, n) => String.fromCharCode(n[0].toLowerCase() === "x" ? parseInt(n.slice(1), 16) : Number(n))).replace(/&(?:nbsp|ensp|emsp);/gi, " ");

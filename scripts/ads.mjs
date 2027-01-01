@@ -3,10 +3,10 @@
 // Reads config/ads.json and makes every page match it, both ways (safe to run repeatedly):
 //   enabled=false : no ad code anywhere, ads.txt authorises no seller, policy pages show the
 //                   "<!-- ads-off -->" wording, <html> has no ads-on class.
-//   enabled=true  : AdSense account meta + loader in <head>, ad units in the reserved
+//   enabled=true  : AdSense account meta + local consent script in <head>, ad units in the reserved
 //                   <div class="ad-slot" data-slot="…"> placeholders (only slots with an ID),
 //                   ads.txt lists the publisher, policy pages show the "<!-- ads-on" wording,
-//                   footer gets Google's "Privacy and cookie settings" link.
+//                   footer gets the "Cookie settings" link.
 // The CSP side lives in build-static-config.mjs (it reads the same config).
 // Placement rules: never between calculator inputs and result, never inside the cost breakdown.
 import { readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
@@ -44,8 +44,9 @@ export function applyAds(html, c, file) {
   const on = !!c.enabled;
   // <head> loader
   html = html.replace(/\n?\s*<!-- ads-head -->[\s\S]*?<!-- \/ads-head -->/, "");
-  if (on && !file.startsWith("404")) {
-    const loader = `\n  <!-- ads-head --><meta name="google-adsense-account" content="${c.client}"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${c.client}" crossorigin="anonymous"></script><script src="/js/ads.js" defer></script><!-- /ads-head -->`;
+  if (on) {
+    const account = file === "404.html" ? "" : `<meta name="google-adsense-account" content="${c.client}">`;
+    const loader = `\n  <!-- ads-head -->${account}<script src="/js/ads.js" defer></script><!-- /ads-head -->`;
     html = html.replace("</head>", loader + "\n</head>");
   }
   // <html class="ads-on">
@@ -54,11 +55,11 @@ export function applyAds(html, c, file) {
   html = html.replace(/<div class="ad-slot" data-slot="([a-z-]+)"[^>]*>[\s\S]*?<\/div><!-- \/ad-slot -->/g, (m, slot) => {
     const id = on && c.slots && c.slots[slot];
     const inner = id ? `<ins class="adsbygoogle" style="display:block" data-ad-client="${c.client}" data-ad-slot="${id}" data-ad-format="auto" data-full-width-responsive="true"></ins>` : "";
-    return `<div class="ad-slot" data-slot="${slot}"${id ? "" : " hidden"}>${inner}</div><!-- /ad-slot -->`;
+    return `<div class="ad-slot" data-slot="${slot}" hidden>${inner}</div><!-- /ad-slot -->`;
   });
-  // footer: consent settings link (Google's CMP re-opens via js/ads.js)
-  html = html.replace(/\n\s*<li><a href="\/cookies" data-ads-consent>Privacy and cookie settings<\/a><\/li>/, "");
-  if (on) html = html.replace(/(\n(\s*)<li><a href="\/advertising">Advertising &amp; affiliates<\/a><\/li>)/, `$1\n$2<li><a href="/cookies" data-ads-consent>Privacy and cookie settings</a></li>`);
+  // footer: consent settings link (opens the local preferences with /cookies as a fallback)
+  html = html.replace(/\n\s*<li><a href="\/cookies" data-ads-consent>(?:Privacy and cookie settings|Cookie settings)<\/a><\/li>/, "");
+  if (on) html = html.replace(/(\n(\s*)<li><a href="\/advertising">Advertising &amp; affiliates<\/a><\/li>)/, `$1\n$2<li><a href="/cookies" data-ads-consent>Cookie settings</a></li>`);
   return policyBlocks(html, on);
 }
 

@@ -565,3 +565,79 @@ html.ads-on .ad-slot:not([hidden])::before { content: "Advertisement"; display: 
   .cat-row .cat-chip { flex: 0 0 auto; }
   .calc-section { padding-bottom: 5rem; }
 }
+
+/* Consent stays at the foot of the viewport. Only the copy scrolls on small screens. */
+.advertising-choice {
+  --gutter: .5rem;
+  --inset: 1rem;
+  position: fixed;
+  inset: auto 0 max(var(--gutter), env(safe-area-inset-bottom));
+  width: min(42rem, 100% - 2 * var(--gutter));
+  max-width: none;
+  max-height: min(62vh, 40rem);
+  max-height: min(62dvh, 40rem);
+  margin: 0 auto;
+  padding: 0;
+  overflow: hidden;
+  flex-direction: column;
+  background: var(--white);
+  color: var(--ink-700);
+  border: 1px solid var(--ink-200);
+  border-radius: .75rem;
+  box-shadow: 0 -6px 32px rgb(23 23 23 / 18%);
+  font-size: .875rem;
+  line-height: 1.625;
+}
+.advertising-choice[open] { display: flex; }
+.advertising-choice::backdrop { background: transparent; }
+.advertising-choice:focus-visible { outline: 3px solid var(--brand-orange); outline-offset: 3px; }
+.advertising-choice [hidden], .choice-actions [role=status]:empty { display: none; }
+.choice-body { overflow-y: auto; overscroll-behavior: contain; padding: 1rem var(--inset) .5rem; }
+.choice-body h2 { margin: 0; font-size: 1rem; line-height: 1.5; }
+.choice-body p { margin: .5rem 0 0; }
+.choice-body [data-main] p:first-child, .choice-body .choice-note { margin-top: .75rem; }
+.choice-body .choice-note { font-size: .75rem; color: var(--slate-600); }
+.choice-settings { margin-top: .75rem; border: 1px solid var(--line); border-radius: .5rem; line-height: 1.45; }
+.choice-settings > div { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; padding: .75rem; }
+.choice-settings > div + div { border-top: 1px solid var(--line); }
+.choice-settings strong { font-weight: 600; color: var(--ink-900); }
+.choice-settings p { margin-top: .25rem; color: var(--slate-600); }
+.choice-settings span { flex: none; padding-top: .125rem; color: var(--slate-500); font-weight: 600; font-size: .75rem; }
+.choice-settings button {
+  flex: none; width: 3rem; height: 1.75rem; margin-top: .125rem; padding: .25rem;
+  background: var(--ink-500); border: 0; border-radius: 2rem; cursor: pointer;
+}
+.choice-settings button::before {
+  content: ""; display: block; width: 1.25rem; height: 1.25rem; border-radius: 50%;
+  background: var(--white); box-shadow: var(--shadow-sm); transition: transform .15s;
+}
+.choice-settings [aria-checked=true] { background: var(--accent); }
+.choice-settings [aria-checked=true]::before { transform: translateX(1.25rem); }
+.choice-actions { display: grid; flex: none; gap: .5rem; border-top: 1px solid var(--line); padding: .75rem var(--inset); }
+.choice-actions [role=status] { margin: 0; grid-column: 1 / -1; line-height: 1.4; }
+.choice-button {
+  width: 100%; min-height: 2.75rem; padding: .625rem .75rem; border: 1px solid transparent;
+  border-radius: .5rem; cursor: pointer; font: inherit; line-height: 1.4; font-weight: 600;
+  background: var(--ink-800); color: var(--white);
+}
+.choice-button:hover { background: var(--brand-ink); }
+.choice-outline { background: var(--white); border-color: var(--ink-200); color: var(--ink-900); }
+.choice-outline:hover { background: var(--orange-50); border-color: var(--brand-orange); }
+.choice-body .choice-button { margin-top: .5rem; }
+.choice-back { grid-column: 1 / -1; border: 0; cursor: pointer; font: inherit; text-decoration: underline; background: none; color: var(--accent); }
+.choice-actions [data-gpc] { grid-column: 1 / -1; }
+@media (min-width: 40rem) {
+  .advertising-choice { --gutter: 1rem; --inset: 1.5rem; }
+  .choice-body { padding-top: 1.25rem; }
+  .choice-body h2 { font-size: 1.125rem; }
+  .choice-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .choice-actions:has([data-save]:not([hidden])) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 39.99rem) and (max-height: 46rem) {
+  .advertising-choice { max-height: min(78dvh, 29rem); }
+}
+@media (max-height: 34rem) {
+  .advertising-choice { max-height: calc(100dvh - 2 * var(--gutter)); overflow-y: auto; }
+  .choice-body { min-height: 6rem; }
+}
+@media print { .advertising-choice[open] { display: none; } }
