@@ -52,22 +52,23 @@
     },
     {
       "id": "ext_single",
+      "updated": "2027-01-01",
       "slug": "single-storey-extension",
       "name": "Single-storey rear extension",
       "ogTitle": "Single-storey extension cost UK 2026",
       "ogSub": "Bands per m² by size, spec and region",
       "sizes": [12, 20, 30],
       "sizeNote": "a small 12 m² room, a typical 20 m² kitchen-diner extension and a larger 30 m² extension",
-      "intro": "<p>A single-storey rear extension is the most common way to add space to a UK house. The band here covers foundations, walls, roof, windows and doors, insulation, first and second fix, plastering and decoration, as a shell-plus-finishes job at the chosen spec.</p><p>The number most people search for is a price per m², but fixed costs such as design, foundations near drains and knocking through to the house do not shrink with a smaller footprint. That is why small extensions cost more per m².</p>",
+      "intro": "<p>For a 20 m² rear extension, the range above assumes a UK mid-range region, typical suburban access and living in during the work. It covers foundations, walls, roof, windows and doors, insulation, services, plaster and decoration. Allow separately for a kitchen and design fees.</p><p><a href=\"#by-size\">Compare 12, 20 and 30 m²</a> · <a href=\"#by-region\">Check your region</a> · <a href=\"/guides/extension#compare-quotes\">Compare two builder quotes</a></p>",
       "drivers": [
         "<strong>Glazing.</strong> Wide sliding or bi-fold doors and rooflights are often the biggest single upgrade. Tick the bi-fold extra to see the effect.",
-        "<strong>Steels and knock-through.</strong> Opening the back of the house needs structural steel; long spans need more.",
+        "<strong>Steels and knock-through.</strong> Check whether the price covers supports, temporary works and making good around the opening.",
         "<strong>Ground and drains.</strong> Building over or near a public sewer, clay soil or trees can mean deeper foundations and a build-over agreement with the water company.",
-        "<strong>The kitchen inside.</strong> Most extensions become kitchen-diners. The kitchen is an optional extra, not part of the shell."
+        "<strong>Kitchen.</strong> Check the list of units and fittings. Only add the kitchen allowance if the quoted scope excludes it."
       ],
-      "rules": "<p>Many single-storey rear extensions in England can be built under permitted development within size limits; larger ones can use the prior approval route, and anything bigger, or in a conservation area, needs a householder planning application. Building Regulations approval is always needed, and work on or near a shared wall triggers the Party Wall Act. Check the current limits on the Planning Portal before you design, and see our <a href=\"/news/planning-fees-december-2026\">planning fees post</a> for the current fee.</p>",
+      "rules": "<p>In England, check the <a href=\"https://www.gov.uk/government/publications/permitted-development-rights-for-householders-technical-guidance/permitted-development-rights-for-householders-technical-guidance\">permitted development conditions for your house</a>. Some larger rear extensions need prior approval. Ask your council about local restrictions, planning permission and building control charges. Check whether the proposed excavation, boundary or shared wall work falls under the <a href=\"https://www.gov.uk/government/publications/preventing-and-resolving-disputes-in-relation-to-party-walls/the-party-wall-etc-act-1996-explanatory-booklet\">Party Wall etc. Act</a>. See how <a href=\"/news/planning-fees-december-2026\">planning application fees</a> differ from the drawings allowance.</p>",
       "faq": [
-        { "q": "What is a typical cost per m² for a single-storey extension?", "a": "Use the size table on this page: it divides each band by its floor area. The figure falls as the extension gets bigger because fixed costs are spread over more space." },
+        { "q": "What is a typical cost per m² for a single-storey extension?", "a": "Divide the mid estimate in the size table by the new internal area. The model uses the same rate per m² for each size at a given specification. A builder may charge more per m² for a smaller extension because fixed costs such as setting up the site are spread over less floor area." },
         { "q": "Does the band include planning and design fees?", "a": "No. Planning and drawings, Party Wall and architect plus engineer fees are optional extras. The architect and engineer allowance is 10% of the region-adjusted works band, before other extras, VAT and contingency." },
         { "q": "Should I add contingency?", "a": "For structural work a 10–15% contingency is a common planning allowance, more for older houses or unknown ground. The calculator applies it last." }
       ],

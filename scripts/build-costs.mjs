@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Project Cost Lab — project cost pages (/costs/<slug>) and the static /projects catalogue.
 // Source: content/costs.json (written copy per page) + the calculator data and engine (js/*.js).
-// Every £ figure is computed here from the same calc() the browser runs, so pages and calculator agree.
+// Cost bands use the browser engine. The guide’s fictional quotes are tested separately.
 // Writes: costs/<slug>.html, the catalogue rows in projects.html, COST_PAGES in js/data.js,
 // and the /costs entries in sitemap.xml.
 // Usage: node scripts/build-costs.mjs   (run by scripts/build.mjs)
@@ -85,6 +85,12 @@ const WEBSITE = { "@type": "WebSite", "@id": `${SITE}/#website`, name: "Project 
 const ld = (graph) => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c")}</script>`;
 
 // ---- pages ---------------------------------------------------------------------------
+const guide = r("guides/extension.html");
+const marker = /      <!-- quote-example -->[\s\S]*?<!-- \/quote-example -->/;
+if (!marker.test(guide)) throw Error("Missing guide quote markers");
+w("guides/extension.html", guide.replace(marker, () =>
+  `      <!-- quote-example -->\n${r("content/extension-quote-comparison.html").trimEnd()}\n      <!-- /quote-example -->`));
+
 const written = [];
 for (const pg of data.pages) {
   const p = P[pg.id];
@@ -97,8 +103,12 @@ for (const pg of data.pages) {
   const occNote = typ.occApplies ? "living in during the works" : "occupation not applied to this job";
   const settings = `UK mid-range region, typical suburban access, ${occNote}, not listed, no extras ticked and no contingency`;
   const sizeTxt = pg.sizes ? `${typicalQty} ${unit}` : "a typical house";
-  const title = `${pg.name} cost UK 2026: ${rough(typ.total.low)}–${rough(typ.total.high)}`;
-  const description = `${pg.name} cost in the UK for 2026: about ${rough(typ.total.low)}–${rough(typ.total.high)} for ${sizeTxt} at mid spec before VAT. Size, spec and region tables plus a calculator. Not a quote.`;
+  const extension = id === "ext_single";
+  const headline = extension ? "Single-storey rear extension costs by size and region" : `${pg.name} cost UK 2026`;
+  const title = extension ? "Single-storey extension costs for 12, 20 and 30 m² | UK" : `${pg.name} cost UK 2026: ${rough(typ.total.low)}–${rough(typ.total.high)}`;
+  const description = extension
+    ? `Budget for a 20 m² rear extension at ${r10(typ.total.mid)} before VAT in our UK example with typical access. Compare regions, kitchen costs and fees in the calculator.`
+    : `${pg.name} cost in the UK for 2026: about ${rough(typ.total.low)}–${rough(typ.total.high)} for ${sizeTxt} at mid spec before VAT. Size, spec and region tables plus a calculator. Not a quote.`;
   const path = `/costs/${pg.slug}`;
 
   // size table
@@ -162,7 +172,7 @@ ${regionRows}
         <p>Change any input and this box follows the live run.</p>
       </div>`);
   const graph = [ORG, EDITOR, WEBSITE,
-    { "@type": "Article", headline: `${pg.name} cost UK 2026`, description, datePublished: "2026-11-15", dateModified: CHECKED, inLanguage: "en-GB", mainEntityOfPage: `${SITE}${path}`, image: `${SITE}/og/${pg.slug}.png`, author: { "@id": `${SITE}/#org` }, editor: { "@id": `${SITE}/#chris` }, publisher: { "@id": `${SITE}/#org` } },
+    { "@type": "Article", headline, description, datePublished: "2026-11-15", dateModified: pg.updated || CHECKED, inLanguage: "en-GB", mainEntityOfPage: `${SITE}${path}`, image: `${SITE}/og/${pg.slug}.png`, author: { "@id": `${SITE}/#org` }, editor: { "@id": `${SITE}/#chris` }, publisher: { "@id": `${SITE}/#org` } },
     { "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
       { "@type": "ListItem", position: 2, name: "Projects", item: `${SITE}/projects` },
@@ -187,8 +197,8 @@ ${header}
     <section class="section cost-hero">
       <div class="wrap prose">
         <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/projects">Projects</a> › <span aria-current="page">${esc(pg.name)}</span></nav>
-        <h1>${esc(pg.name)} cost UK 2026</h1>
-        <p class="src"><a href="/about#methodology">Page checked ${longDate(CHECKED)}</a> · cost ranges compiled September 2026 · Editor: <a href="/about#editorial-policy">Chris</a></p>
+        <h1>${esc(headline)}</h1>
+        <p class="src"><a href="/about#methodology">Page checked ${longDate(pg.updated || CHECKED)}</a> · cost ranges compiled September 2026 · Editor: <a href="/about#editorial-policy">Chris</a></p>
         <div class="cost-summary">
           <p class="cost-summary-h">${esc(sizeTxt.charAt(0).toUpperCase() + sizeTxt.slice(1))}, mid spec</p>
           <p class="cost-summary-fig">${r10(typ.total.low)} – ${r10(typ.total.high)}</p>
@@ -206,14 +216,15 @@ ${pg.intro.replace(/^/, "        ")}
       <div class="wrap prose">
 ${sizeTable}
 ${regionTable}
-${id === "ext_single" ? r("content/extension-quote-comparison.html").trimEnd() : ""}
+${extension ? `      <h2 id="compare-quotes">Comparing builder quotes</h2>
+      <p>Check exactly what each price covers. In our example, the lower initial price leaves out a kitchen and design fees. <a href="/guides/extension#compare-quotes">See which quote costs less after VAT</a> or <a href="/downloads/extension-quote-comparison-v1.xlsx" download>download the Excel comparison</a>.</p>` : ""}
       <h2>What moves the price</h2>
       <ul>
 ${pg.drivers.map((d) => `        <li>${d}</li>`).join("\n")}
       </ul>
       <h2>Planning, Building Regulations and permissions</h2>
 ${pg.rules.replace(/^/, "      ")}
-      <p class="hint">General information for England unless stated, checked ${longDate(CHECKED)}. Rules differ in Wales, Scotland and Northern Ireland and change over time — confirm with your council, Building Control or the Planning Portal before you start.</p>
+      <p class="hint">General information for England unless stated, checked ${longDate(pg.updated || CHECKED)}. Rules differ in Wales, Scotland and Northern Ireland and change over time — confirm with your council, Building Control or the Planning Portal before you start.</p>
       <div class="ad-slot" data-slot="in-content" hidden></div><!-- /ad-slot -->
       <h2>${esc(pg.name)} cost FAQ</h2>
 ${faqHtml}
@@ -242,7 +253,7 @@ if (existsSync(join(ROOT, "costs"))) for (const f of readdirSync(join(ROOT, "cos
 // ---- sitemap: replace /costs entries -------------------------------------------------
 {
   let sm = r("sitemap.xml").replace(/\s*<url>\s*<loc>https:\/\/projectcostlab\.co\.uk\/costs\/[^<]*<\/loc>[\s\S]*?<\/url>/g, "");
-  const entries = written.map((s) => `  <url>\n    <loc>${SITE}/costs/${s}</loc>\n    <lastmod>${CHECKED}</lastmod>\n  </url>`).join("\n");
+  const entries = data.pages.map((p) => `  <url>\n    <loc>${SITE}/costs/${p.slug}</loc>\n    <lastmod>${p.updated || CHECKED}</lastmod>\n  </url>`).join("\n");
   sm = sm.replace("</urlset>", entries + "\n</urlset>");
   w("sitemap.xml", sm);
 }
